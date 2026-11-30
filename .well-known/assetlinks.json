@@ -1,8 +1,17 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.fittersfitter.app",
-        "sha256_cert_fingerprints": ["4A:EF:00:13:3D:E4:68:6D:E3:A8:AC:ED:31:36:EF:87:41:4F:44:0B:60:CA:84:4F:DB:45:B1:41:9C:2E:CF:26"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fittersfitter.app",
+      "sha256_cert_fingerprints": [
+        "4A:EF:00:13:3D:E4:68:6D:E3:A8:AC:ED:31:36:EF:87:41:4F:44:0B:60:CA:84:4F:DB:45:B1:41:9C:2E:CF:26",
+        "AD:C4:17:B1:A6:5D:9D:CB:D0:6C:0E:46:E4:52:A5:35:65:09:F2:0D:EE:9D:7C:EA:2E:57:BD:59:87:51:11:51",
+        "92:10:19:8A:44:5E:EB:EE:4F:C1:3B:0D:74:EB:B4:F5:DC:9E:23:D8:19:4A:0F:A7:64:4C:5F:DD:54:A3:62:3D",
+        "E5:00:C8:2E:18:0B:F5:26:FD:F0:66:26:35:01:32:27:AB:30:AD:16:E0:CE:EA:24:64:FE:7B:ED:F9:E4:2D:62"
+      ]
+    }
+  }
+]
