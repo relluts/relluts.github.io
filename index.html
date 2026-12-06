@@ -226,10 +226,21 @@
     border-color: var(--green-hi);
     box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
   }
-  #tab-valves .pill.active {
+  #tab-valves .pill.active, #tab-calc .pill.active {
     background: linear-gradient(180deg, var(--blue-hi) 0%, var(--blue) 100%);
     border-color: var(--blue-hi);
     box-shadow: 0 3px 10px rgba(59, 130, 246, 0.38);
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  .mode-switch .pill {
+    text-align: center;
+    padding: 11px 8px;
   }
 
   .nps-grid {
@@ -526,6 +537,7 @@
     font-size: 14px;
     color: var(--subtext);
     min-height: 20px;
+    word-break: break-all;
   }
   .calc-main {
     font-family: var(--mono);
@@ -534,6 +546,7 @@
     font-weight: 900;
     color: var(--amber-hi);
     letter-spacing: -0.5px;
+    word-break: break-all;
   }
   .calc-alt {
     font-family: var(--mono);
@@ -553,6 +566,11 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
   }
+  .sci-keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
   .kbtn {
     height: 54px;
     background: linear-gradient(180deg, var(--card3) 0%, var(--card2) 100%);
@@ -567,11 +585,21 @@
     touch-action: manipulation;
     transition: transform 0.08s ease, background 0.1s ease;
   }
+  .sci-keypad .kbtn {
+    height: 50px;
+    font-size: 15px;
+  }
   .kbtn:active { transform: scale(0.95); background: var(--card); }
   .kbtn.op {
     color: var(--cyan-hi);
     background: linear-gradient(180deg, #1e3252 0%, #15233b 100%);
     border-color: #365280;
+  }
+  .kbtn.fn {
+    color: var(--amber-hi);
+    background: linear-gradient(180deg, #182742 0%, #101b30 100%);
+    border-color: #2c436b;
+    font-size: 13.5px;
   }
   .kbtn.eq {
     background: linear-gradient(180deg, var(--amber-hi) 0%, var(--orange) 100%);
@@ -600,6 +628,24 @@
     font-size: 12.5px;
     color: var(--subtext);
     margin-top: 6px;
+  }
+  .tq-pattern-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #050811;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+  }
+  .tq-seq-list {
+    margin-top: 10px;
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #e2e8f0;
+    text-align: center;
+    line-height: 1.6;
   }
 </style>
 </head>
@@ -746,27 +792,50 @@
     </div>
   </section>
 
-  <!-- 6. CONSTRUCTION CALC -->
+  <!-- 6. CONSTRUCTION & SCIENTIFIC CALC -->
   <section id="tab-calc" class="panel">
     <div class="card">
-      <div class="card-title"><span>Feet-Inch-Fraction Calculator</span><button type="button" id="send-cc-btn" class="btn-sec">&#8594; Send to C-C</button></div>
-      <div class="field" style="margin-bottom:10px;">
-        <div class="row-mic">
-          <input id="calc-voice-in" type="text" placeholder="Dictate e.g. 4' 6&quot; + 2' 3-1/2&quot;" style="height:48px;font-size:15px;">
-          <button type="button" id="calc-mic-btn" class="mic-btn" style="height:48px;" title="Voice Math Input">&#127908;</button>
-          <button type="button" id="calc-voice-go" class="btn-sec" style="width:64px;height:48px;">=</button>
+      <div class="card-title">
+        <span id="calc-card-title">Feet-Inch-Fraction Calculator</span>
+        <button type="button" id="send-cc-btn" class="btn-sec">&#8594; Send to C-C</button>
+      </div>
+      <div class="mode-switch" id="calc-mode-bar">
+        <button type="button" class="pill active" data-mode="const">Construction (Ft-In)</button>
+        <button type="button" class="pill" data-mode="sci">Scientific</button>
+      </div>
+
+      <!-- Construction Calculator View -->
+      <div id="calc-const-view">
+        <div class="field" style="margin-bottom:10px;">
+          <div class="row-mic">
+            <input id="calc-voice-in" type="text" placeholder="Dictate e.g. 4' 6&quot; + 2' 3-1/2&quot;" style="height:48px;font-size:15px;">
+            <button type="button" id="calc-mic-btn" class="mic-btn" style="height:48px;" title="Voice Math Input">&#127908;</button>
+            <button type="button" id="calc-voice-go" class="btn-sec" style="width:64px;height:48px;">=</button>
+          </div>
+          <div id="calc-mic-status" class="note">Tap mic (or keyboard mic) &amp; say e.g. four feet six plus two feet three and a half</div>
         </div>
-        <div id="calc-mic-status" class="note">Tap mic (or keyboard mic) &amp; say e.g. four feet six plus two feet three and a half</div>
+        <div class="calc-disp">
+          <div id="c-expr" class="calc-expr"></div>
+          <div id="c-main" class="calc-main">0"</div>
+          <div id="c-alt" class="calc-alt">0"</div>
+        </div>
+        <div class="frac-bar" id="frac-keys"></div>
+        <div class="keypad" id="calc-keys"></div>
+        <div class="tape" id="calc-tape"></div>
       </div>
-      <div class="calc-disp">
-        <div id="c-expr" class="calc-expr"></div>
-        <div id="c-main" class="calc-main">0"</div>
-        <div id="c-alt" class="calc-alt">0"</div>
+
+      <!-- Scientific Calculator View -->
+      <div id="calc-sci-view" style="display:none;">
+        <div class="calc-disp">
+          <div id="s-expr" class="calc-expr">DEG</div>
+          <div id="s-main" class="calc-main">0</div>
+          <div id="s-alt" class="calc-alt">0" (0 ft)</div>
+        </div>
+        <div class="sci-keypad" id="sci-keys"></div>
+        <div class="tape" id="sci-tape"></div>
       </div>
-      <div class="frac-bar" id="frac-keys"></div>
-      <div class="keypad" id="calc-keys"></div>
-      <div class="tape" id="calc-tape"></div>
     </div>
+
     <div class="card">
       <div class="card-title">Pipe Wrap-Around Solver</div>
       <div class="field"><label for="wr-nps">Pipe Size</label><select id="wr-nps"></select></div>
@@ -779,7 +848,7 @@
     <div class="card">
       <div class="card-title"><span>Hydrotest Blank Thickness</span><span class="badge">ASME B31.3 §304.5.3</span></div>
       <div class="field"><label for="hb-nps">Nominal Pipe Size</label><select id="hb-nps"></select></div>
-      <div class="field"><label for="hb-psi">Hydrotest Pressure (psig)</label><input id="hb-psi" type="number" step="5" value="275" min="1"></div>
+      <div class="field"><label for="hb-psi">Hydrotest Pressure (psig)</label><input id="hb-psi" type="number" step="5" value="0" min="0"></div>
       <div class="field"><label for="hb-stress">Blank Material Allowable Stress S (psi)</label>
         <select id="hb-stress">
           <option value="20000" selected>CS A105 / A516-70 / A36 (20,000 psi)</option>
@@ -818,6 +887,15 @@
       </div>
       <div id="tq-metrics" class="metrics"></div>
     </div>
+
+    <div class="card">
+      <div class="card-title"><span id="tq-pat-title">Star Tightening Pattern</span><span id="tq-pat-badge" class="badge">ASME PCC-1</span></div>
+      <div class="tq-pattern-wrap">
+        <svg id="tq-svg" viewBox="0 0 320 270" style="width:100%;max-width:340px;max-height:270px;"></svg>
+        <div id="tq-seq-text" class="tq-seq-list"></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span id="tq-tbl-title">Class Torque Table</span></div>
       <div class="tbl-wrap"><table id="tq-table"></table></div>
@@ -1164,6 +1242,81 @@ function renderFlanges() {
 }
 renderFlanges();
 
+var TORQUE_SEQUENCES = {
+  4:  [1, 3, 2, 4],
+  8:  [1, 5, 3, 7, 2, 6, 4, 8],
+  12: [1, 7, 4, 10, 2, 8, 5, 11, 3, 9, 6, 12],
+  16: [1, 9, 5, 13, 3, 11, 7, 15, 2, 10, 6, 14, 4, 12, 8, 16],
+  20: [1, 11, 6, 16, 3, 13, 8, 18, 5, 15, 10, 20, 2, 12, 7, 17, 4, 14, 9, 19],
+  24: [1, 13, 7, 19, 4, 16, 10, 22, 2, 14, 8, 20, 5, 17, 11, 23, 3, 15, 9, 21, 6, 18, 12, 24]
+};
+
+function renderTorquePattern(boltCount, npsLabel, clsLabel) {
+  var seq = TORQUE_SEQUENCES[boltCount] || [];
+  if (!seq.length) {
+    for (var s = 1; s <= boltCount; s++) seq.push(s);
+  }
+  var cx = 160, cy = 135, rOuter = 112, rBcd = 86, rInner = 46;
+  var nodeR = boltCount >= 20 ? 11 : (boltCount >= 16 ? 12 : (boltCount >= 12 ? 13 : 15));
+  var fontSz = boltCount >= 20 ? 9.5 : (boltCount >= 12 ? 10.5 : 12);
+
+  // Map physical bolt position (0 = 12 o'clock clockwise) -> tightening step number
+  var stepAtPos = new Array(boltCount);
+  var coordsByStep = {};
+  for (var stepIdx = 0; stepIdx < boltCount; stepIdx++) {
+    var physIdx = seq[stepIdx] - 1;
+    stepAtPos[physIdx] = stepIdx + 1;
+    var ang = (-Math.PI / 2) + (physIdx * 2 * Math.PI / boltCount);
+    coordsByStep[stepIdx + 1] = {
+      x: cx + rBcd * Math.cos(ang),
+      y: cy + rBcd * Math.sin(ang)
+    };
+  }
+
+  var svg = '';
+  // Flange outer rim, BCD dashed circle, and bore
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rOuter + '" fill="#0d1526" stroke="#3b5280" stroke-width="2"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rBcd + '" fill="none" stroke="#47649c" stroke-width="1.2" stroke-dasharray="4,4"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rInner + '" fill="#050811" stroke="#3b5280" stroke-width="2"/>';
+  svg += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11" font-weight="bold">' + withIn(npsLabel) + ' ' + clsLabel + '#</text>';
+  svg += '<text x="' + cx + '" y="' + (cy + 11) + '" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">' + boltCount + ' BOLTS</text>';
+
+  // Star cross-lines connecting first 4 tightening steps (primary cross) + faint sequence path
+  for (var k = 1; k < boltCount; k++) {
+    var p1 = coordsByStep[k], p2 = coordsByStep[k + 1];
+    var isPrimary = k <= 3;
+    svg += '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="' + (isPrimary ? '#22d3ee' : 'rgba(56, 189, 248, 0.25)') + '" stroke-width="' + (isPrimary ? '1.8' : '1') + '" stroke-dasharray="' + (isPrimary ? 'none' : '3,3') + '"/>';
+  }
+
+  // Draw numbered stud circles in tightening order
+  for (var i = 0; i < boltCount; i++) {
+    var a = (-Math.PI / 2) + (i * 2 * Math.PI / boltCount);
+    var bx = cx + rBcd * Math.cos(a);
+    var by = cy + rBcd * Math.sin(a);
+    var stepNum = stepAtPos[i];
+    var isFirstFour = stepNum <= 4;
+    var fillCol = isFirstFour ? '#f59e0b' : '#18243e';
+    var strokeCol = isFirstFour ? '#fef08a' : '#60a5fa';
+    var txtCol = isFirstFour ? '#080d18' : '#ffffff';
+    svg += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + nodeR + '" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="1.8"/>';
+    svg += '<text x="' + bx.toFixed(1) + '" y="' + (by + fontSz * 0.35).toFixed(1) + '" text-anchor="middle" fill="' + txtCol + '" font-family="monospace" font-size="' + fontSz + '" font-weight="900">' + stepNum + '</text>';
+  }
+
+  $('tq-pat-title').textContent = boltCount + '-Bolt Star Torque Pattern (' + withIn(npsLabel) + ' ' + clsLabel + '#)';
+  $('tq-svg').innerHTML = svg;
+
+  var chunks = [];
+  for (var c = 0; c < boltCount; c += 4) {
+    var grp = [];
+    for (var g = c; g < Math.min(c + 4, boltCount); g++) grp.push(g + 1);
+    chunks.push('[' + grp.join(' → ') + ']');
+  }
+  $('tq-seq-text').innerHTML =
+    '<div style="color:var(--amber-hi);font-weight:800;">Numbers show tightening sequence (1 = 12 o\'clock)</div>' +
+    '<div>Cross Groups: ' + chunks.join(' &nbsp;•&nbsp; ') + '</div>' +
+    '<div style="color:var(--cyan-hi);font-size:12px;margin-top:3px;">Pass 1: 30% Star • Pass 2: 60% Star • Pass 3: 100% Star • Pass 4: 100% Rotational (1→2→3...)</div>';
+}
+
 var tqCls = '150', tqNps = '4';
 function calcBoltTorque(studStr, K) {
   var d = parseDim(studStr);
@@ -1202,6 +1355,8 @@ function renderTorque() {
     '<div class="mbox"><div class="mlbl">Pass 1 (30% Star)</div><div class="mval">' + Math.round(tq100 * 0.3) + ' ft-lbs</div><div class="msub">Seat gasket &amp; check gap</div></div>' +
     '<div class="mbox"><div class="mlbl">Pass 2 (60% Star)</div><div class="mval">' + Math.round(tq100 * 0.6) + ' ft-lbs</div><div class="msub">Even preload buildup</div></div>' +
     '<div class="mbox"><div class="mlbl">Stud Spec</div><div class="mval">' + r[4] + ' × ' + withIn(r[5]) + '</div><div class="msub">Wrench ' + wrench + ' • K = ' + K.toFixed(2) + '</div></div>';
+
+  renderTorquePattern(r[4], tqNps, tqCls);
 
   $('tq-tbl-title').textContent = tqCls + '# Flange Torque Chart (K = ' + K.toFixed(2) + ')';
   $('tq-table').innerHTML = '<thead><tr><th>NPS</th><th>Studs</th><th>30% Pass</th><th>60% Pass</th><th>100% Target</th></tr></thead><tbody>' +
@@ -1802,7 +1957,23 @@ renderValves();
 
 <script>
 (function() {
+  var calcMode = 'const';
   var buf = '', acc = null, op = null;
+  var sciBuf = '0', sciExprStr = '', sciJustEvaluated = false;
+
+  $('calc-mode-bar').querySelectorAll('.pill').forEach(function(b) {
+    b.onclick = function() {
+      calcMode = b.getAttribute('data-mode');
+      $('calc-mode-bar').querySelectorAll('.pill').forEach(function(p) {
+        p.classList.toggle('active', p.getAttribute('data-mode') === calcMode);
+      });
+      $('calc-const-view').style.display = calcMode === 'const' ? 'block' : 'none';
+      $('calc-sci-view').style.display = calcMode === 'sci' ? 'block' : 'none';
+      $('calc-card-title').textContent = calcMode === 'const' ? 'Feet-Inch-Fraction Calculator' : 'Scientific Calculator (Degrees)';
+    };
+  });
+
+  // Construction Keypad
   var fracs = ['1/16','1/8','3/16','1/4','5/16','3/8','7/16','1/2','9/16','5/8','11/16','3/4','13/16','7/8','15/16'];
   $('frac-keys').innerHTML = fracs.map(function(f) {
     return '<button type="button" class="kbtn" style="height:42px;font-size:13.5px;" data-f="' + f + '">' + f + '</button>';
@@ -1828,7 +1999,7 @@ renderValves();
     return '<button type="button" class="' + cls + '" data-act="' + k[1] + '">' + k[0] + '</button>';
   }).join('');
 
-  function curVal() { return buf ? parseDim(buf) : (acc || 0); }
+  function curConstVal() { return buf ? parseDim(buf) : (acc || 0); }
   function updateDisp(valOverride) {
     var v = valOverride !== undefined ? valOverride : (buf ? parseDim(buf) : (acc || 0));
     $('c-expr').textContent = (acc !== null && op ? fmtFIF(acc) + ' ' + op + ' ' : '') + buf;
@@ -1880,7 +2051,7 @@ renderValves();
       if (a === 'C') { buf = ''; acc = null; op = null; updateDisp(0); return; }
       if (a === 'BS') { buf = buf.slice(0, -1); updateDisp(); return; }
       if (a === 'R2') {
-        var res = curVal() * Math.SQRT2;
+        var res = curConstVal() * Math.SQRT2;
         acc = res; buf = ''; op = null; updateDisp(res);
         $('calc-tape').innerHTML = '<div>45° Travel = ' + fmtFIF(res) + '</div>' + $('calc-tape').innerHTML;
         return;
@@ -1902,8 +2073,162 @@ renderValves();
     };
   });
 
+  // Scientific Keypad
+  var sciLayout = [
+    ['sin','sin','fn'], ['cos','cos','fn'], ['tan','tan','fn'], ['√','sqrt','fn'], ['x²','sq','fn'],
+    ['sin⁻¹','asin','fn'], ['cos⁻¹','acos','fn'], ['tan⁻¹','atan','fn'], ['xʸ','pow','fn'], ['1/x','inv','fn'],
+    ['log','log','fn'], ['ln','ln','fn'], ['π','pi','fn'], ['(','(','op'], [')',')','op'],
+    ['7','7',''], ['8','8',''], ['9','9',''], ['⌫','BS','op'], ['C','C','op'],
+    ['4','4',''], ['5','5',''], ['6','6',''], ['×','*','op'], ['÷','/','op'],
+    ['1','1',''], ['2','2',''], ['3','3',''], ['+','+','op'], ['−','-','op'],
+    ['0','0',''], ['.','.',''], ['+/-','neg','fn'], ['e','e','fn'], ['=','=','eq']
+  ];
+  $('sci-keys').innerHTML = sciLayout.map(function(k) {
+    return '<button type="button" class="kbtn ' + k[2] + '" data-s="' + k[1] + '">' + k[0] + '</button>';
+  }).join('');
+
+  function formatSciNum(n) {
+    if (n == null || isNaN(n) || !isFinite(n)) return 'Error';
+    return String(Math.round(n * 1e10) / 1e10);
+  }
+
+  function curSciNum() {
+    var v = parseFloat(sciBuf);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function updateSciDisp() {
+    $('s-expr').textContent = sciExprStr || 'DEG';
+    $('s-main').textContent = sciBuf;
+    var num = parseFloat(sciBuf);
+    if (!isNaN(num) && isFinite(num)) {
+      $('s-alt').textContent = fmtFIF(num) + '  |  ' + (num / 12).toFixed(3) + ' ft';
+    } else {
+      $('s-alt').textContent = '—';
+    }
+  }
+
+  function evalSciExpression(expr) {
+    var safe = expr
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/\^/g, '**')
+      .replace(/π/g, '(' + Math.PI + ')')
+      .replace(/\be\b/g, '(' + Math.E + ')');
+    if (/[^0-9+\-*/().\s*eE]/.test(safe)) return NaN;
+    try {
+      return Function('"use strict"; return (' + safe + ')')();
+    } catch (e) {
+      return NaN;
+    }
+  }
+
+  $('sci-keys').querySelectorAll('.kbtn').forEach(function(b) {
+    b.onclick = function() {
+      var act = b.dataset.s;
+      var degToRad = Math.PI / 180;
+      var radToDeg = 180 / Math.PI;
+
+      if (act === 'C') {
+        sciBuf = '0'; sciExprStr = ''; sciJustEvaluated = false;
+        updateSciDisp(); return;
+      }
+      if (act === 'BS') {
+        if (sciJustEvaluated || sciBuf === 'Error') { sciBuf = '0'; sciJustEvaluated = false; }
+        else { sciBuf = sciBuf.length > 1 ? sciBuf.slice(0, -1) : '0'; if (sciBuf === '-') sciBuf = '0'; }
+        updateSciDisp(); return;
+      }
+      if (act === 'pi') {
+        sciBuf = formatSciNum(Math.PI); sciJustEvaluated = true; updateSciDisp(); return;
+      }
+      if (act === 'e') {
+        sciBuf = formatSciNum(Math.E); sciJustEvaluated = true; updateSciDisp(); return;
+      }
+      if (act === 'neg') {
+        if (sciBuf !== '0' && sciBuf !== 'Error') {
+          sciBuf = sciBuf.charAt(0) === '-' ? sciBuf.slice(1) : '-' + sciBuf;
+        }
+        updateSciDisp(); return;
+      }
+      if (['sin','cos','tan','asin','acos','atan','sqrt','sq','inv','log','ln'].indexOf(act) > -1) {
+        var x = curSciNum();
+        var r = NaN, label = '';
+        if (act === 'sin')  { r = Math.sin(x * degToRad); label = 'sin(' + x + '°)'; }
+        if (act === 'cos')  { r = Math.cos(x * degToRad); label = 'cos(' + x + '°)'; }
+        if (act === 'tan')  { r = Math.abs(Math.cos(x * degToRad)) < 1e-12 ? NaN : Math.tan(x * degToRad); label = 'tan(' + x + '°)'; }
+        if (act === 'asin') { r = Math.asin(x) * radToDeg; label = 'asin(' + x + ')'; }
+        if (act === 'acos') { r = Math.acos(x) * radToDeg; label = 'acos(' + x + ')'; }
+        if (act === 'atan') { r = Math.atan(x) * radToDeg; label = 'atan(' + x + ')'; }
+        if (act === 'sqrt') { r = Math.sqrt(x); label = '√(' + x + ')'; }
+        if (act === 'sq')   { r = x * x; label = '(' + x + ')²'; }
+        if (act === 'inv')  { r = x === 0 ? NaN : 1 / x; label = '1/(' + x + ')'; }
+        if (act === 'log')  { r = Math.log10 ? Math.log10(x) : Math.log(x) / Math.LN10; label = 'log(' + x + ')'; }
+        if (act === 'ln')   { r = Math.log(x); label = 'ln(' + x + ')'; }
+        var out = formatSciNum(r);
+        sciExprStr = label;
+        sciBuf = out;
+        sciJustEvaluated = true;
+        updateSciDisp();
+        if (out !== 'Error') {
+          $('sci-tape').innerHTML = '<div>' + label + ' = <strong>' + out + '</strong></div>' + $('sci-tape').innerHTML;
+        }
+        return;
+      }
+      if (act === '(' || act === ')') {
+        if (sciBuf !== '0' && act === '(' && !sciJustEvaluated) {
+          sciExprStr += sciBuf + ' * (';
+          sciBuf = '0';
+        } else if (act === ')') {
+          sciExprStr += sciBuf + ')';
+          sciBuf = '0';
+        } else {
+          sciExprStr += '(';
+          sciBuf = '0';
+        }
+        sciJustEvaluated = false;
+        updateSciDisp(); return;
+      }
+      if (['+','-','*','/','pow'].indexOf(act) > -1) {
+        var sym = act === 'pow' ? '^' : act;
+        if (sciExprStr.endsWith(')')) {
+          sciExprStr += ' ' + sym + ' ';
+        } else {
+          sciExprStr += sciBuf + ' ' + sym + ' ';
+        }
+        sciBuf = '0';
+        sciJustEvaluated = false;
+        updateSciDisp(); return;
+      }
+      if (act === '=') {
+        var full = sciExprStr + (sciExprStr.endsWith(')') ? '' : sciBuf);
+        if (!full.trim()) return;
+        var resVal = evalSciExpression(full);
+        var formatted = formatSciNum(resVal);
+        if (formatted !== 'Error') {
+          $('sci-tape').innerHTML = '<div>' + full + ' = <strong>' + formatted + '</strong></div>' + $('sci-tape').innerHTML;
+        }
+        sciExprStr = '';
+        sciBuf = formatted;
+        sciJustEvaluated = true;
+        updateSciDisp(); return;
+      }
+
+      // Digits and decimal point
+      if (sciJustEvaluated || sciBuf === 'Error') {
+        sciBuf = act === '.' ? '0.' : act;
+        sciJustEvaluated = false;
+      } else if (act === '.') {
+        if (sciBuf.indexOf('.') === -1) sciBuf += '.';
+      } else {
+        sciBuf = sciBuf === '0' ? act : sciBuf + act;
+      }
+      updateSciDisp();
+    };
+  });
+
   $('send-cc-btn').onclick = function() {
-    $('cut-cc').value = fmtFIF(curVal());
+    var valToSend = calcMode === 'sci' ? curSciNum() : curConstVal();
+    $('cut-cc').value = fmtFIF(valToSend);
     openTab('takeoffs');
     calcTakeoff();
   };
