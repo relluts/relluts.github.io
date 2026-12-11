@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitters-fitter-v5';
+const CACHE_NAME = 'fitters-fitter-v6';
 const ASSETS = [
   './',
   './index.html',
