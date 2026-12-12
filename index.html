@@ -49,6 +49,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  html, body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -1043,7 +1047,6 @@
           <line x1="125" y1="115" x2="356" y2="115" stroke="#64748b" stroke-width="1" stroke-dasharray="10,3,2,3"/>
 
           <!-- Top Cross-Section Half (Above Bore) -->
-          <!-- Raised Face (x=145..152, y=72..92) + Flange Body (x=152..192, y=42..92) + Tapered Hub & Pipe Neck (x=192..340, y=42..92) -->
           <path d="M 145 72 L 152 72 L 152 42 L 192 42 L 222 72 L 333 72 L 340 79 L 340 92 L 145 92 Z"
                 fill="url(#wn-hatch)" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
           <!-- Top Bolt Hole -->
@@ -1468,8 +1471,10 @@ window.onerror = function(msg, src, line) {
 
 function $(id) { return document.getElementById(id); }
 
+var activeTabName = 'flanges';
 function openTab(name) {
   if (!name) return;
+  activeTabName = name;
   var btns = document.querySelectorAll('.tab-btn');
   for (var i = 0; i < btns.length; i++) {
     btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === name);
@@ -1478,6 +1483,7 @@ function openTab(name) {
   for (var j = 0; j < panels.length; j++) {
     panels[j].classList.toggle('active', panels[j].id === 'tab-' + name);
   }
+  if (typeof saveAppState === 'function') saveAppState();
 }
 
 var INCH = String.fromCharCode(34);
@@ -1761,7 +1767,7 @@ function renderFlanges() {
     return '<button type="button" class="pill ' + (c === flgCls ? 'active' : '') + '" data-c="' + c + '">' + c + '#</button>';
   }).join('');
   $('flg-classes').querySelectorAll('.pill').forEach(function(b) {
-    b.onclick = function() { flgCls = b.dataset.c; renderFlanges(); };
+    b.onclick = function() { flgCls = b.dataset.c; renderFlanges(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var rows = FLANGES_RAW[flgCls];
@@ -1774,7 +1780,7 @@ function renderFlanges() {
     return '<button type="button" class="nps-btn ' + (k === flgNps ? 'active' : '') + '" ' + (map[k] ? '' : 'disabled') + ' data-n="' + k + '">' + withIn(k) + '</button>';
   }).join('');
   $('flg-nps-grid').querySelectorAll('.nps-btn:not(:disabled)').forEach(function(b) {
-    b.onclick = function() { flgNps = b.dataset.n; renderFlanges(); };
+    b.onclick = function() { flgNps = b.dataset.n; renderFlanges(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var r = map[flgNps];
@@ -1882,7 +1888,7 @@ function renderTorque() {
     return '<button type="button" class="pill ' + (c === tqCls ? 'active' : '') + '" data-c="' + c + '">' + c + '#</button>';
   }).join('');
   $('tq-classes').querySelectorAll('.pill').forEach(function(b) {
-    b.onclick = function() { tqCls = b.dataset.c; renderTorque(); };
+    b.onclick = function() { tqCls = b.dataset.c; renderTorque(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var rows = FLANGES_RAW[tqCls];
@@ -1895,7 +1901,7 @@ function renderTorque() {
     return '<button type="button" class="nps-btn ' + (k === tqNps ? 'active' : '') + '" ' + (map[k] ? '' : 'disabled') + ' data-n="' + k + '">' + withIn(k) + '</button>';
   }).join('');
   $('tq-nps-grid').querySelectorAll('.nps-btn:not(:disabled)').forEach(function(b) {
-    b.onclick = function() { tqNps = b.dataset.n; renderTorque(); };
+    b.onclick = function() { tqNps = b.dataset.n; renderTorque(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var K = parseFloat($('tq-k').value) || 0.15;
@@ -2179,6 +2185,7 @@ function renderTakeoffSystem() {
       extraValveWelds = 0; valveBreakdown = ''; $('cut-valve').value = '0'; $('valve-note').textContent = 'No in-line valve deducted';
       $('takeoff-gap').value = String(TAKEOFFS[tkSys].defaultGap);
       renderTakeoffSystem();
+      if (typeof saveAppState === 'function') saveAppState();
     };
   });
 
@@ -2247,12 +2254,14 @@ $('clear-valve').onclick = function() {
   $('cut-valve').value = '0'; extraValveWelds = 0; valveBreakdown = '';
   $('valve-note').textContent = 'No in-line valve deducted';
   calcTakeoff();
+  if (typeof saveAppState === 'function') saveAppState();
 };
 
 attachVoiceButton('mic-btn', 'cut-cc', 'mic-status', function(txt) {
   var parsedVal = parseDim(txt);
   $('cut-cc').value = parsedVal > 0 ? fmtFIF(parsedVal) : normalizeSpokenDim(txt);
   calcTakeoff();
+  if (typeof saveAppState === 'function') saveAppState();
 });
 renderTakeoffSystem();
 
@@ -2403,6 +2412,7 @@ function renderValves() {
       vlvEnd = b.getAttribute('data-end');
       vlvCls = vlvEnd === 'SW' ? '800' : '150';
       renderValves();
+      if (typeof saveAppState === 'function') saveAppState();
     };
   });
 
@@ -2416,7 +2426,7 @@ function renderValves() {
     return '<button type="button" class="pill ' + (c === vlvCls ? 'active' : '') + '" data-c="' + c + '">' + c + '#</button>';
   }).join('');
   $('vlv-classes').querySelectorAll('.pill').forEach(function(b) {
-    b.onclick = function() { vlvCls = b.dataset.c; renderValves(); };
+    b.onclick = function() { vlvCls = b.dataset.c; renderValves(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var dataset = src[vlvCls];
@@ -2429,7 +2439,7 @@ function renderValves() {
     return '<button type="button" class="nps-btn ' + (k === vlvNps ? 'active' : '') + '" ' + (map[k] ? '' : 'disabled') + ' data-n="' + k + '">' + withIn(k) + '</button>';
   }).join('');
   $('vlv-nps-grid').querySelectorAll('.nps-btn:not(:disabled)').forEach(function(b) {
-    b.onclick = function() { vlvNps = b.dataset.n; renderValves(); };
+    b.onclick = function() { vlvNps = b.dataset.n; renderValves(); if (typeof saveAppState === 'function') saveAppState(); };
   });
 
   var r = map[vlvNps];
@@ -2490,6 +2500,7 @@ function renderValves() {
         $('valve-note').textContent = valveBreakdown;
       }
       calcTakeoff();
+      if (typeof saveAppState === 'function') saveAppState();
     };
   });
 
@@ -2783,6 +2794,7 @@ renderValves();
     $('cut-cc').value = fmtFIF(valToSend);
     openTab('takeoffs');
     calcTakeoff();
+    if (typeof saveAppState === 'function') saveAppState();
   };
 
   $('wr-nps').innerHTML = NPS_LIST.map(function(x) {
@@ -2995,6 +3007,95 @@ renderValves();
   fillTimes(5, 8);
   calcPay();
 })();
+
+// Persistent LocalStorage State Manager (prevents losing entered values)
+var STATE_KEY = 'fitters_fitter_state_v1';
+function saveAppState() {
+  try {
+    var data = {
+      tab: activeTabName,
+      flgCls: flgCls, flgNps: flgNps,
+      tkSys: tkSys, extraValveWelds: extraValveWelds, valveBreakdown: valveBreakdown,
+      vlvEnd: vlvEnd, vlvCls: vlvCls, vlvNps: vlvNps,
+      tqCls: tqCls, tqNps: tqNps,
+      inputs: {}, checks: {}
+    };
+    document.querySelectorAll('input, select').forEach(function(el, i) {
+      var k = el.id || el.getAttribute('data-payd') || el.getAttribute('data-payl') || ('el_' + i);
+      if (el.getAttribute('data-payd') != null) k = 'payd_' + el.getAttribute('data-payd');
+      if (el.getAttribute('data-payl') != null) k = 'payl_' + el.getAttribute('data-payl');
+      if (el.type === 'checkbox') data.checks[k] = el.checked;
+      else data.inputs[k] = el.value;
+    });
+    localStorage.setItem(STATE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+(function restoreAppState() {
+  try {
+    var raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    if (s.flgCls) flgCls = s.flgCls;
+    if (s.flgNps) flgNps = s.flgNps;
+    renderFlanges();
+
+    if (s.vlvEnd) vlvEnd = s.vlvEnd;
+    if (s.vlvCls) vlvCls = s.vlvCls;
+    if (s.vlvNps) vlvNps = s.vlvNps;
+    renderValves();
+
+    if (s.tqCls) tqCls = s.tqCls;
+    if (s.tqNps) tqNps = s.tqNps;
+    renderTorque();
+
+    if (s.tkSys && TAKEOFFS[s.tkSys]) {
+      tkSys = s.tkSys;
+      renderTakeoffSystem();
+    }
+    if (s.extraValveWelds != null) extraValveWelds = s.extraValveWelds;
+    if (s.valveBreakdown) {
+      valveBreakdown = s.valveBreakdown;
+      if ($('valve-note')) $('valve-note').textContent = valveBreakdown;
+    }
+
+    document.querySelectorAll('input, select').forEach(function(el, i) {
+      var k = el.id || ('el_' + i);
+      if (el.getAttribute('data-payd') != null) k = 'payd_' + el.getAttribute('data-payd');
+      if (el.getAttribute('data-payl') != null) k = 'payl_' + el.getAttribute('data-payl');
+      if (el.type === 'checkbox' && s.checks && k in s.checks) {
+        el.checked = s.checks[k];
+      } else if (s.inputs && k in s.inputs && k !== 'rg-sch' && k !== 'cut-nps' && k !== 'cut-a' && k !== 'cut-b') {
+        el.value = s.inputs[k];
+      }
+    });
+
+    if ($('rg-nps')) {
+      $('rg-nps').dispatchEvent(new Event('change'));
+      if (s.inputs && s.inputs['rg-sch']) {
+        $('rg-sch').value = s.inputs['rg-sch'];
+        $('rg-sch').dispatchEvent(new Event('change'));
+      }
+    }
+    if (s.inputs) {
+      if (s.inputs['cut-nps']) $('cut-nps').value = s.inputs['cut-nps'];
+      if (s.inputs['cut-a']) $('cut-a').value = s.inputs['cut-a'];
+      if (s.inputs['cut-b']) $('cut-b').value = s.inputs['cut-b'];
+    }
+    calcTakeoff();
+
+    if ($('off-rise')) $('off-rise').dispatchEvent(new Event('input'));
+    if ($('wr-nps')) $('wr-nps').dispatchEvent(new Event('change'));
+    if ($('hb-nps')) $('hb-nps').dispatchEvent(new Event('change'));
+    if ($('tq-k')) $('tq-k').dispatchEvent(new Event('change'));
+    if ($('tab-pay')) $('tab-pay').dispatchEvent(new Event('input', { bubbles: true }));
+
+    if (s.tab) openTab(s.tab);
+  } catch (e) {}
+})();
+
+document.addEventListener('input', saveAppState);
+document.addEventListener('change', saveAppState);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
