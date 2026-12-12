@@ -485,6 +485,30 @@
     border-color: rgba(163, 230, 53, 0.48);
   }
 
+  /* Flange Dimension Diagram Box */
+  .flg-diag-wrap {
+    background: #050811;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px 8px;
+    margin-bottom: 13px;
+  }
+  .flg-diag-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    font-size: 11.5px;
+    color: var(--subtext);
+    padding-top: 6px;
+    border-top: 1px dashed rgba(44, 62, 99, 0.7);
+    margin-top: 4px;
+  }
+  .flg-diag-legend b {
+    color: var(--amber-hi);
+    font-family: var(--mono);
+  }
+
   .field { margin-bottom: 13px; }
   .field label {
     display: block;
@@ -990,7 +1014,107 @@
       <div id="flg-metrics" class="metrics"></div>
     </div>
     <div class="card">
-      <div class="card-title">Full Class Reference Table</div>
+      <div class="card-title"><span>Full Class Reference Table</span><span id="flg-diag-badge" class="badge">ASME B16.5 WN Callouts</span></div>
+      <div class="flg-diag-wrap">
+        <svg id="flg-callout-svg" viewBox="0 0 380 218" style="width:100%;max-height:225px;display:block;" aria-label="ASME B16.5 Weld Neck Flange Dimension Callouts">
+          <defs>
+            <pattern id="wn-hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.35"/>
+            </pattern>
+            <marker id="arr-amb" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="#fbbf24"/>
+            </marker>
+            <marker id="arr-cyn" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="#22d3ee"/>
+            </marker>
+          </defs>
+
+          <!-- Subtle Grid -->
+          <g stroke="#18243e" stroke-width="0.8">
+            <line x1="15" y1="52" x2="365" y2="52"/>
+            <line x1="15" y1="115" x2="365" y2="115"/>
+            <line x1="15" y1="178" x2="365" y2="178"/>
+            <line x1="145" y1="12" x2="145" y2="205"/>
+            <line x1="250" y1="12" x2="250" y2="205"/>
+            <line x1="340" y1="12" x2="340" y2="205"/>
+          </g>
+
+          <!-- Centerline -->
+          <line x1="125" y1="115" x2="356" y2="115" stroke="#64748b" stroke-width="1" stroke-dasharray="10,3,2,3"/>
+
+          <!-- Top Cross-Section Half (Above Bore) -->
+          <!-- Raised Face (x=145..152, y=72..92) + Flange Body (x=152..192, y=42..92) + Tapered Hub & Pipe Neck (x=192..340, y=42..92) -->
+          <path d="M 145 72 L 152 72 L 152 42 L 192 42 L 222 72 L 333 72 L 340 79 L 340 92 L 145 92 Z"
+                fill="url(#wn-hatch)" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Top Bolt Hole -->
+          <rect x="152" y="53" width="40" height="12" fill="#050811" stroke="#60a5fa" stroke-width="1.4"/>
+          <line x1="146" y1="59" x2="198" y2="59" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="5,2,1,2"/>
+
+          <!-- Bottom Cross-Section Half (Below Bore) -->
+          <path d="M 145 158 L 152 158 L 152 188 L 192 188 L 222 158 L 333 158 L 340 151 L 340 138 L 145 138 Z"
+                fill="url(#wn-hatch)" stroke="#60a5fa" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Bottom Bolt Hole -->
+          <rect x="152" y="165" width="40" height="12" fill="#050811" stroke="#60a5fa" stroke-width="1.4"/>
+          <line x1="146" y1="171" x2="198" y2="171" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="5,2,1,2"/>
+
+          <!-- Bore Wall Lines -->
+          <line x1="145" y1="92" x2="340" y2="92" stroke="#60a5fa" stroke-width="1.5"/>
+          <line x1="145" y1="138" x2="340" y2="138" stroke="#60a5fa" stroke-width="1.5"/>
+
+          <!-- 1. FLANGE TAKEOFF (Y): Face (x=145) to Beveled Weld End (x=340) -->
+          <line x1="145" y1="70" x2="145" y2="18" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="340" y1="77" x2="340" y2="18" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="149" y1="24" x2="336" y2="24" stroke="#fbbf24" stroke-width="1.6" marker-start="url(#arr-amb)" marker-end="url(#arr-amb)"/>
+          <rect x="172" y="11" width="142" height="16" rx="3" fill="#050811"/>
+          <text x="243" y="21" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="900">Flange Takeoff (Y)</text>
+          <text x="243" y="34" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="8.5" font-weight="700">Face to Beveled Weld End</text>
+
+          <!-- 2. OD (Outside Diameter): y=42 to y=188 -->
+          <line x1="150" y1="42" x2="24" y2="42" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="150" y1="188" x2="24" y2="188" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="30" y1="46" x2="30" y2="184" stroke="#fbbf24" stroke-width="1.5" marker-start="url(#arr-amb)" marker-end="url(#arr-amb)"/>
+          <rect x="11" y="104" width="38" height="22" rx="3" fill="#050811"/>
+          <text x="30" y="114" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="900">OD</text>
+          <text x="30" y="123" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="7.5" font-weight="700">Flange</text>
+
+          <!-- 3. BCD (Bolt Circle Diameter): y=59 to y=171 -->
+          <line x1="145" y1="59" x2="66" y2="59" stroke="#22d3ee" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="145" y1="171" x2="66" y2="171" stroke="#22d3ee" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="72" y1="63" x2="72" y2="167" stroke="#22d3ee" stroke-width="1.5" marker-start="url(#arr-cyn)" marker-end="url(#arr-cyn)"/>
+          <rect x="52" y="104" width="40" height="22" rx="3" fill="#050811"/>
+          <text x="72" y="114" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-size="10.5" font-weight="900">BCD</text>
+          <text x="72" y="123" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="7.5" font-weight="700">Bolt Cir</text>
+
+          <!-- 4. RF (Raised Face Step): y=72 to y=158 -->
+          <line x1="143" y1="72" x2="108" y2="72" stroke="#34d399" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="143" y1="158" x2="108" y2="158" stroke="#34d399" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="114" y1="76" x2="114" y2="154" stroke="#34d399" stroke-width="1.5" marker-start="url(#arr-cyn)" marker-end="url(#arr-cyn)"/>
+          <rect x="95" y="104" width="38" height="22" rx="3" fill="#050811"/>
+          <text x="114" y="114" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10.5" font-weight="900">RF</text>
+          <text x="114" y="123" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="7.5" font-weight="700">Face</text>
+
+          <!-- 5. Thk (Flange Thickness tf): x=152 to x=192 -->
+          <line x1="152" y1="190" x2="152" y2="210" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="192" y1="190" x2="192" y2="210" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="155" y1="204" x2="189" y2="204" stroke="#fbbf24" stroke-width="1.5" marker-start="url(#arr-amb)" marker-end="url(#arr-amb)"/>
+          <text x="146" y="207" text-anchor="end" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="900">Thk (tf)</text>
+
+          <!-- 6. Bolt Hole Diameter Callout -->
+          <line x1="194" y1="53" x2="225" y2="53" stroke="#22d3ee" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="194" y1="65" x2="225" y2="65" stroke="#22d3ee" stroke-width="0.9" stroke-dasharray="2,2"/>
+          <line x1="219" y1="45" x2="219" y2="52" stroke="#22d3ee" stroke-width="1.3" marker-end="url(#arr-cyn)"/>
+          <line x1="219" y1="73" x2="219" y2="66" stroke="#22d3ee" stroke-width="1.3" marker-end="url(#arr-cyn)"/>
+          <text x="227" y="57" text-anchor="start" fill="#22d3ee" font-family="monospace" font-size="10" font-weight="900">Hole Dia</text>
+          <text x="227" y="66" text-anchor="start" fill="#94a3b8" font-family="sans-serif" font-size="8" font-weight="700">(Stud Clearance)</text>
+        </svg>
+        <div class="flg-diag-legend">
+          <span><b>OD</b> Outside Dia</span>
+          <span><b>Thk</b> Flange Thickness</span>
+          <span><b>BCD</b> Bolt Circle Dia</span>
+          <span><b>RF / RTJ</b> Stud Len</span>
+          <span><b>Gask</b> B16.20 Ring OD</span>
+        </div>
+      </div>
       <div class="tbl-wrap"><table id="flg-table"></table></div>
     </div>
   </section>
@@ -1656,7 +1780,10 @@ function renderFlanges() {
   var r = map[flgNps];
   var wrench = HEX_WRENCH[r[5]] ? withIn(HEX_WRENCH[r[5]]) : '—';
   var stdGasketOd = getStdGasketOd(flgCls, r[0], r[10]);
-  $('flg-badge').textContent = 'OD ' + fmtFIF(getOd(flgNps)) + ' • BCD ' + fmtFIF(r[3]);
+  $('flg-badge').textContent = 'OD ' + fmtFIF(r[1]) + ' • BCD ' + fmtFIF(r[3]);
+  if ($('flg-diag-badge')) {
+    $('flg-diag-badge').textContent = withIn(r[0]) + ' ' + flgCls + '# • OD ' + fmtFIF(r[1]) + ' • Thk ' + fmtFIF(r[2]) + ' • Y ' + fmtFIF(r[11]);
+  }
   $('flg-metrics').innerHTML =
     '<div class="mbox"><div class="mlbl">Bolt Count</div><div class="mval">' + r[4] + ' Studs</div><div class="msub">Hole Dia ' + fmtFIF(r[6]) + '</div></div>' +
     '<div class="mbox"><div class="mlbl">Bolt Diameter</div><div class="mval">' + withIn(r[5]) + '</div><div class="msub">UNC / 8-UN Stud</div></div>' +
