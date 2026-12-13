@@ -1460,6 +1460,46 @@
   </section>
 </div>
 
+<!-- FITTERS' FITTER HARD PAYWALL OVERLAY -->
+<div id="ff-paywall" style="display:none; position:fixed; inset:0; z-index:99999; background:#080d18; color:#ffffff; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; overflow-y:auto; padding:24px 16px;">
+  <div style="max-width:440px; margin:16px auto; background:#111a2e; border:1px solid #2c3e63; border-top:4px solid #f59e0b; border-radius:16px; padding:26px 20px; box-shadow:0 20px 40px rgba(0,0,0,0.7);">
+    <div style="display:inline-block; background:#f59e0b; color:#080d18; font-weight:900; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; padding:4px 10px; border-radius:999px; margin-bottom:12px;">
+      7-Day Free Trial
+    </div>
+    <h2 style="margin:0 0 8px; font-size:24px; font-weight:900; color:#ffffff;">Fitters' Fitter Pro</h2>
+    <p style="margin:0 0 18px; font-size:15px; color:#cbd5e1; line-height:1.45;">
+      Unlock full access to every flange chart, weld takeoff, torque sequence, hydro blank, rolling offset, and field calculator.
+    </p>
+
+    <ul style="margin:0 0 22px; padding-left:20px; color:#e2e8f0; font-size:14px; line-height:1.7;">
+      <li>ASME Class 150–2500 Flange &amp; Bolt Dimensions</li>
+      <li>Flange Weld Takeoffs &amp; Torque Pattern Charts</li>
+      <li>Rolling Offsets, Hydro Blanks &amp; Pipe Data</li>
+      <li>Offline Jobsite Access &amp; Construction Calculator</li>
+    </ul>
+
+    <div style="background:#080d18; border:1px solid #2c3e63; border-radius:12px; padding:14px; margin-bottom:18px; text-align:center;">
+      <div style="font-size:18px; font-weight:800; color:#22d3ee;">Try 7 Days Free</div>
+      <div id="ff-price-label" style="font-size:14px; color:#94a3b8; margin-top:4px;">Then $1.99 / month</div>
+    </div>
+
+    <button type="button" id="ff-subscribe-btn" onclick="startFittersSubscription()" style="width:100%; background:linear-gradient(180deg,#fbbf24 0%,#f59e0b 100%); color:#080d18; border:none; border-radius:12px; padding:16px; font-size:17px; font-weight:900; cursor:pointer; margin-bottom:12px;">
+      Start 7-Day Free Trial
+    </button>
+
+    <button type="button" onclick="restoreFittersSubscription()" style="width:100%; background:#18243e; color:#cbd5e1; border:1px solid #2c3e63; border-radius:10px; padding:11px; font-size:13.5px; font-weight:700; cursor:pointer; margin-bottom:16px;">
+      Already Subscribed? Restore Access
+    </button>
+
+    <div id="ff-paywall-status" style="font-size:13px; color:#f87171; text-align:center; min-height:18px; margin-bottom:10px;"></div>
+
+    <!-- Required Google Play Auto-Renewal Disclosure -->
+    <p style="margin:0; font-size:11.5px; color:#94a3b8; line-height:1.45;">
+      Start your 7-day free trial at $0.00. After 7 days, your subscription automatically renews at <strong>$1.99/month</strong> unless canceled at least 24 hours before the trial ends. Manage or cancel anytime in <strong>Google Play Store → Payments &amp; subscriptions → Subscriptions</strong>.
+    </p>
+  </div>
+</div>
+
 <script>
 window.onerror = function(msg, src, line) {
   var b = document.getElementById('err-banner');
@@ -3096,6 +3136,147 @@ function saveAppState() {
 
 document.addEventListener('input', saveAppState);
 document.addEventListener('change', saveAppState);
+
+// GOOGLE PLAY BILLING & HARD PAYWALL LOGIC
+(function() {
+  const PRODUCT_ID = "fitters_pro_monthly";
+  const VERIFY_ENDPOINT = "https://fitters-billing.tstuller2.workers.dev";
+  const CACHE_KEY = "ff_pro_entitlement_v1";
+
+  const paywallEl = document.getElementById("ff-paywall");
+  const statusEl = document.getElementById("ff-paywall-status");
+  const subBtn = document.getElementById("ff-subscribe-btn");
+  const priceLabel = document.getElementById("ff-price-label");
+
+  function showPaywall(msg = "") {
+    statusEl.textContent = msg;
+    paywallEl.style.display = "block";
+    document.body.style.overflow = "hidden";
+  }
+
+  function unlockApp(expiryMs) {
+    if (expiryMs) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ active: true, expiry: expiryMs }));
+    }
+    paywallEl.style.display = "none";
+    document.body.style.overflow = "";
+  }
+
+  function hasValidOfflineCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      return cached && cached.active && Number(cached.expiry) > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  async function verifyAndAcknowledge(purchaseToken) {
+    const res = await fetch(VERIFY_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ purchaseToken, productId: PRODUCT_ID })
+    });
+    const data = await res.json();
+    if (data && data.active) {
+      unlockApp(data.expiryTimeMillis || (Date.now() + 7 * 86400000));
+      return true;
+    }
+    return false;
+  }
+
+  async function checkPlayBillingStatus() {
+    if (!("getDigitalGoodsService" in window)) {
+      return;
+    }
+
+    if (hasValidOfflineCache()) {
+      unlockApp();
+    } else {
+      showPaywall();
+    }
+
+    try {
+      const service = await window.getDigitalGoodsService("https://play.google.com/billing");
+
+      const details = await service.getDetails([PRODUCT_ID]);
+      if (details && details.length > 0 && details[0].price) {
+        const p = details[0].price;
+        priceLabel.textContent = `Then ${p.value} ${p.currency} / month`;
+      }
+
+      const purchases = await service.listPurchases();
+      const sub = purchases.find((item) => item.itemId === PRODUCT_ID);
+
+      if (sub && sub.purchaseToken) {
+        if (navigator.onLine) {
+          const valid = await verifyAndAcknowledge(sub.purchaseToken);
+          if (!valid) {
+            localStorage.removeItem(CACHE_KEY);
+            showPaywall("Subscription expired or inactive. Renew to continue.");
+          }
+        } else {
+          unlockApp(Date.now() + 3 * 86400000);
+        }
+      } else if (navigator.onLine) {
+        localStorage.removeItem(CACHE_KEY);
+        showPaywall();
+      }
+    } catch (err) {
+      if (!hasValidOfflineCache()) {
+        showPaywall("Unable to connect to Google Play Billing.");
+      }
+    }
+  }
+
+  window.startFittersSubscription = async function() {
+    statusEl.textContent = "";
+    subBtn.disabled = true;
+    subBtn.textContent = "Opening Google Play...";
+
+    try {
+      const paymentMethods = [{
+        supportedMethods: "https://play.google.com/billing",
+        data: { sku: PRODUCT_ID }
+      }];
+      const paymentDetails = {
+        total: { label: "Fitters' Fitter Pro (7-Day Free Trial)", amount: { currency: "USD", value: "0.00" } }
+      };
+
+      const request = new PaymentRequest(paymentMethods, paymentDetails);
+      const paymentResponse = await request.show();
+      const { purchaseToken } = paymentResponse.details;
+
+      await paymentResponse.complete("success");
+      statusEl.style.color = "#22d3ee";
+      statusEl.textContent = "Activating your 7-day free trial...";
+
+      const verified = await verifyAndAcknowledge(purchaseToken);
+      if (!verified) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "Purchase recorded—tap 'Restore Access' in a moment if not unlocked.";
+      }
+    } catch (err) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = err.name === "AbortError" ? "Checkout canceled." : ("Billing error: " + err.message);
+    } finally {
+      subBtn.disabled = false;
+      subBtn.textContent = "Start 7-Day Free Trial";
+    }
+  };
+
+  window.restoreFittersSubscription = async function() {
+    statusEl.style.color = "#22d3ee";
+    statusEl.textContent = "Checking Google Play subscriptions...";
+    await checkPlayBillingStatus();
+    if (paywallEl.style.display !== "none") {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "No active subscription found for this Google account.";
+    }
+  };
+
+  window.addEventListener("load", checkPlayBillingStatus);
+})();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
