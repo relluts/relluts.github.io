@@ -1,6 +1,7 @@
 {
   "name": "Fitters' Fitter",
   "short_name": "FittersFitter",
+  "id": "com.fittersfitter.app",
   "description": "Pipefitter's Field Reference & Construction Calculators",
   "start_url": "./",
   "scope": "./",
