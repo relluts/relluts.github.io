@@ -3597,7 +3597,7 @@ document.addEventListener('change', saveAppState);
       const details = await service.getDetails([PRODUCT_ID]);
       if (details && details.length > 0 && details[0].price) {
         const p = details[0].price;
-        priceLabel.textContent = `Then ${p.value} ${p.currency} / month`;
+        priceLabel.textContent = `Then $1.99/month`;
       }
 
       const purchases = await service.listPurchases();
